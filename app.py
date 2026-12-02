@@ -16,15 +16,35 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE, "model", "fake_news_model.joblib")
 
 EXAMPLE_REAL = (
-    "MINSK (Reuters) - In the shadow of disused Soviet-era factories in "
-    "Minsk, a street lined with eclectic bars, art galleries and yoga "
-    "studios has become a haven from the vigilant eyes of the Belarussian "
-    "authorities.  This place is like an island,  said Yegor, 21, who "
-    "works at  popular bar Hooligan.  It s the street of freedom.  The "
-    "government of President Alexander Lukashenko, who has ruled Belarus "
-    "for the past 23 years and has boasted that he is  the last and only "
-    "dictator in Europe  ,has little tolerance for any opposition. A "
-    "powerful police force and feared state security  keep citizens in ch"
+    'Minsk cultural hub becomes haven from authorities MINSK (Reuters) - In'
+    ' the shadow of disused Soviet-era factories in Minsk, a street lined w'
+    'ith eclectic bars, art galleries and yoga studios has become a haven f'
+    'rom the vigilant eyes of the Belarussian authorities.  This place is l'
+    'ike an island,  said Yegor, 21, who works at  popular bar Hooligan.  I'
+    't s the street of freedom.  The government of President Alexander Luka'
+    'shenko, who has ruled Belarus for the past 23 years and has boasted th'
+    'at he is  the last and only dictator in Europe  ,has little tolerance '
+    'for any opposition. A powerful police force and feared state security '
+    ' keep citizens in check. But police patrols are rare in Oktyabrskaya, '
+    'partly due to its location on an out-of-the-way peninsula in a bend of'
+    ' the river Svislach. When the first restaurant opened there in 2012, f'
+    'ew visitors came but now it ranks among the most fashionable quarters '
+    'of Minsk.  Such is the growing popularity of that Oktyabrskaya that in'
+    'vestors such as Belgazprombank, a subsidiary of state-owned Russian le'
+    'nder Gazprombank, have big plans for the district. Earlier this year t'
+    'he bank purchased part of a factory there and intends to turn it into '
+    'a gallery, restaurant and theater complex. The manufacturing sector ha'
+    's not entirely abandoned Oktyabrskaya - one  machine-making factory na'
+    'med after the 1917 October Revolution (MZOR) still operates there. Fin'
+    'ancial difficulties prompted state-owned MZOR to lease or sell some of'
+    ' its facilities to Oktyabrskaya s developers, but the firm still maint'
+    'ains some production with a reduced workforce. Mikhail, who has worked'
+    ' at the factory for 42 years, said he approves of the influx of new  h'
+    'ipster  businesses.  The street has come back to life,  he said. Oktya'
+    'brskaya s long-term future ultimately depends on the authorities good '
+    'favor, cultural analyst Maksim Zhbankov said.  For now they tolerate i'
+    't. But I can t say that someone won t turn up tomorrow and say they ve'
+    ' decided to tear it all down,  he said.'
 )
 EXAMPLE_FAKE = (
     "CHER AND ROSIE In Desperation Mode Over Tax Cuts…Illegal Bribes and "
@@ -55,8 +75,8 @@ def main():
     )
     st.caption(
         "Model: TF-IDF + Logistic Regression, trained on the Kaggle "
-        "\"Fake and real news\" dataset (ISOT, 44,897 articles). "
-        "Test accuracy: 99.29% — see README.md for the honest limits "
+        "\"Fake and real news\" dataset (ISOT, 44,898 articles). "
+        "Test accuracy: 99.23% — see README.md for the honest limits "
         "of this model."
     )
 

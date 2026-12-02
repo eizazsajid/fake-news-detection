@@ -21,15 +21,17 @@ Kaggle page: https://www.kaggle.com/datasets/clmentbisaillon/fake-and-real-news-
 - Two files: `Fake.csv` (fake news articles, label 0) and `True.csv`
   (real news articles, mostly Reuters, label 1).
 - Columns: `title`, `text`, `subject`, `date`. (In `True.csv` the first
-  column is spelled `ttitle` — only title + text are used.)
+  column is spelled `ttitle` — a typo in the released file. `train.py`
+  renames it to `title` on load, so real articles use title + text
+  exactly like fake ones do.)
 - Kaggle's page lists 23,502 fake articles; the file itself contains
   **23,481** fake rows (the same file on every public mirror — verified
   byte-identical on two Hugging Face mirrors, and matching the official
   ISOT readme's subject breakdown). True.csv contains exactly **21,417**.
-- After dropping rows with no usable text: **44,897 articles used**
-  (23,481 Fake / 21,416 Real).
+- After dropping rows with no usable text: **44,898 articles used**
+  (23,481 Fake / 21,417 Real).
 - Split: stratified 80% train / 20% test (random_state=42) →
-  **35,917 train / 8,980 test**.
+  **35,918 train / 8,980 test**.
 - Input text used: article title + article text.
 - The raw files are saved in `data/` (`Fake.csv`, `True.csv`); the cleaned
   split is saved as `data/kaggle_train.csv` / `data/kaggle_test.csv`.
@@ -42,8 +44,8 @@ Kaggle page: https://www.kaggle.com/datasets/clmentbisaillon/fake-and-real-news-
 
 - **TF-IDF** (word 1–2 grams, 15,000 features, English stop words removed,
   sublinear TF) + **Logistic Regression** (`max_iter=1000`, `C=1.0`).
-- Also tried: TF-IDF + PassiveAggressiveClassifier (99.74% test accuracy).
-- The deployed model is Logistic Regression (99.29%) because the demo needs
+- Also tried: TF-IDF + PassiveAggressiveClassifier (99.73% test accuracy).
+- The deployed model is Logistic Regression (99.23%) because the demo needs
   a confidence score (`predict_proba`), which PassiveAggressive does not
   provide.
 
@@ -51,17 +53,35 @@ Kaggle page: https://www.kaggle.com/datasets/clmentbisaillon/fake-and-real-news-
 
 | Model | Test accuracy |
 |---|---|
-| TF-IDF + Logistic Regression ✅ (deployed) | **99.29%** |
-| TF-IDF + PassiveAggressive | 99.74% |
+| TF-IDF + Logistic Regression ✅ (deployed) | **99.23%** |
+| TF-IDF + PassiveAggressive | 99.73% |
 
 Classification report (Logistic Regression, deployed model):
 
 | Class | Precision | Recall | F1 |
 |---|---|---|---|
-| FAKE | 1.00 | 0.99 | 0.99 |
-| REAL | 0.99 | 0.99 | 0.99 |
+| FAKE | 0.995 | 0.990 | 0.993 |
+| REAL | 0.990 | 0.994 | 0.992 |
 
 ## How to run
+
+### 1. Download the data (first time only)
+
+A fresh clone has **no** data files — they are not stored on GitHub
+(they are 116 MB). Download them and place both files in the `data/`
+folder:
+
+- **Kaggle** (free account needed): https://www.kaggle.com/datasets/clmentbisaillon/fake-and-real-news-dataset
+  — open the page, click **Download**, unzip, and copy `Fake.csv` and
+  `True.csv` into `data/`.
+- **Or the Hugging Face mirror** (no account needed): https://huggingface.co/datasets/Akai1014/fake-news-data
+  — open the **Files** tab and download `Fake.csv` and `True.csv` into
+  `data/`.
+
+If the files are missing, `train.py` will stop and tell you exactly
+where to get them — it will not crash with a bare traceback.
+
+### 2. Train and run the demo
 
 ```bash
 pip install -r requirements.txt
@@ -72,9 +92,9 @@ streamlit run app.py     # opens the demo in your browser
 Paste any news headline or article into the demo. Two built-in examples
 (from the test set, both classified correctly by the model):
 
-- **REAL** (77% confidence): Reuters article about a street of bars and
+- **REAL** (80% confidence): Reuters article about a street of bars and
   art galleries in Minsk, Belarus.
-- **FAKE** (96% confidence): *"CHER AND ROSIE In Desperation Mode Over
+- **FAKE** (97% confidence): *"CHER AND ROSIE In Desperation Mode Over
   Tax Cuts…"* — a celebrity Twitter rant article.
 
 ## Files
@@ -86,7 +106,7 @@ Paste any news headline or article into the demo. Two built-in examples
 | `model/fake_news_model.joblib` | Trained TF-IDF + Logistic Regression pipeline |
 | `data/Fake.csv` | Raw fake news articles (23,481 rows) |
 | `data/True.csv` | Raw real news articles (21,417 rows) |
-| `data/kaggle_train.csv` | Cleaned training set (35,917 rows) |
+| `data/kaggle_train.csv` | Cleaned training set (35,918 rows) |
 | `data/kaggle_test.csv` | Cleaned test set (8,980 rows) |
 | `requirements.txt` | Pinned dependencies |
 

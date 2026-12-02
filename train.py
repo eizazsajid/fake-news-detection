@@ -9,8 +9,9 @@ Mirror used for this rebuild (byte-identical files, verified by size and
 subject breakdown): Hugging Face Akai1014/fake-news-data.
   Fake.csv — fake news articles, label 0
   True.csv — real news articles (mostly Reuters), label 1
-  Columns: title, text, subject, date (True.csv spells the first
-  column "ttitle" — only title + text are used).
+  Columns: title, text, subject, date. NOTE: in True.csv the first
+  column is spelled "ttitle" (a typo in the released file) — it is
+  renamed to "title" on load below, so both classes use title + text.
 Text used: title + article text.
 Split: stratified 80% train / 20% test (random_state=42).
 Models compared: TF-IDF + Logistic Regression vs
@@ -18,6 +19,7 @@ TF-IDF + PassiveAggressiveClassifier. Best one is saved.
 """
 
 import os
+import sys
 
 import joblib
 import pandas as pd
@@ -32,8 +34,30 @@ DATA = os.path.join(BASE, "data")
 
 
 def load():
-    fake = pd.read_csv(os.path.join(DATA, "Fake.csv"))
-    true = pd.read_csv(os.path.join(DATA, "True.csv"))
+    fake_path = os.path.join(DATA, "Fake.csv")
+    true_path = os.path.join(DATA, "True.csv")
+    missing = [p for p in (fake_path, true_path) if not os.path.exists(p)]
+    if missing:
+        print("ERROR: the dataset files are missing:", file=sys.stderr)
+        for p in missing:
+            print(f"  - {p}", file=sys.stderr)
+        print(
+            "\nDownload Fake.csv and True.csv and place them in the data/ folder:\n"
+            "  1. Kaggle: https://www.kaggle.com/datasets/"
+            "clmentbisaillon/fake-and-real-news-dataset\n"
+            "     (free Kaggle account needed, then click Download)\n"
+            "  2. Or the Hugging Face mirror (no account needed):\n"
+            "     https://huggingface.co/datasets/Akai1014/fake-news-data\n"
+            "     (download Fake.csv and True.csv from the Files tab)\n"
+            "Then run this script again:  python train.py",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    fake = pd.read_csv(fake_path)
+    true = pd.read_csv(true_path)
+    # True.csv spells its first column "ttitle" — rename it so real
+    # articles get title + text exactly like fake ones do.
+    true = true.rename(columns={"ttitle": "title"})
     fake["y"] = 0
     true["y"] = 1
     df = pd.concat([fake, true], ignore_index=True)
@@ -89,7 +113,7 @@ def main():
 
     # The demo needs a confidence score (predict_proba). PassiveAggressive
     # has no predict_proba, so the deployed model is the best one that
-    # supports probabilities — Logistic Regression (99.29% vs 99.74%).
+    # supports probabilities — Logistic Regression (99.23% vs 99.73%).
     deploy_name = "LogisticRegression"
     deploy_acc, deploy_pipe = results[deploy_name]
     print(f"\nBest overall: {best_name} — {best_acc * 100:.2f}% "
