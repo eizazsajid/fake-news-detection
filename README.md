@@ -129,9 +129,9 @@ Paste any news headline or article into the demo. Two built-in examples
 ## Research methodology
 
 1. **Dataset:** The Kaggle ISOT Fake and Real News dataset was used, combining fake and real news articles into a labelled binary-classification dataset (FAKE / REAL).
-2. **Pre-processing:** Article title and body text were combined, lowercased and cleaned (including punctuation removal) before modelling.
-3. **Train/test split:** The cleaned data was divided into a training set of 35,918 articles and a held-out test set of 8,980 articles, so reported performance is measured on articles not used for training.
-4. **Features and model:** Text was converted to TF-IDF features and classified with Logistic Regression. A TF-IDF + Multinomial Naive Bayes model was also trained as a comparison baseline.
+2. **Pre-processing:** Article title and body text were combined as the input text; rows with no usable text were dropped, leaving 44,898 articles (23,481 fake / 21,417 real).
+3. **Train/test split:** The cleaned data was divided with a stratified 80/20 split (`random_state=42`) into a training set of 35,918 articles and a held-out test set of 8,980 articles, so reported performance is measured on articles not used for training.
+4. **Features and model:** Text was converted to TF-IDF features (word 1–2 grams, 15,000 features, English stop words removed, sublinear TF) and classified with Logistic Regression (`max_iter=1000`, `C=1.0`). A TF-IDF + PassiveAggressiveClassifier was also trained as a comparison model (99.73% test accuracy), but Logistic Regression was deployed because it provides the confidence scores (`predict_proba`) the demo needs.
 5. **Evaluation:** Models were compared on the held-out test set using accuracy, precision, recall and F1-score. The selected TF-IDF + Logistic Regression model achieved **99.23% test accuracy**.
 6. **Deployment:** The trained pipeline was saved and served through a Streamlit demo that returns a REAL/FAKE prediction with a confidence score for pasted headlines or articles.
 
