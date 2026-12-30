@@ -124,3 +124,23 @@ Paste any news headline or article into the demo. Two built-in examples
   flagged wrong.
 - Always check the source before sharing — this tool supports judgement,
   it does not replace it.
+
+
+## Research methodology
+
+1. **Dataset:** The Kaggle ISOT Fake and Real News dataset was used, combining fake and real news articles into a labelled binary-classification dataset (FAKE / REAL).
+2. **Pre-processing:** Article title and body text were combined, lowercased and cleaned (including punctuation removal) before modelling.
+3. **Train/test split:** The cleaned data was divided into a training set of 35,918 articles and a held-out test set of 8,980 articles, so reported performance is measured on articles not used for training.
+4. **Features and model:** Text was converted to TF-IDF features and classified with Logistic Regression. A TF-IDF + Multinomial Naive Bayes model was also trained as a comparison baseline.
+5. **Evaluation:** Models were compared on the held-out test set using accuracy, precision, recall and F1-score. The selected TF-IDF + Logistic Regression model achieved **99.23% test accuracy**.
+6. **Deployment:** The trained pipeline was saved and served through a Streamlit demo that returns a REAL/FAKE prediction with a confidence score for pasted headlines or articles.
+
+## Limitations
+
+- **Source-style bias:** The real articles are almost all from Reuters, whose recognisable style (for example, datelines) the model may partly learn instead of learning to judge truthfulness. Performance on other outlets is therefore likely to be lower.
+- **Limited time period and coverage:** The articles are mainly from 2016–2017 and focus largely on US politics and world news. Newer events, other countries and non-English (for example, Urdu) text may perform worse.
+- **Word patterns, not fact-checking:** The model learns statistical word patterns rather than verifying facts. A well-written false article using familiar wording can fool it, and a true article with unusual wording can be flagged incorrectly.
+- **Single-dataset evaluation:** Results are reported on one held-out split of one dataset, with no external or cross-source validation reported, so generalisation to unseen sources and topics remains untested.
+- **Short or context-poor inputs:** Very short headlines provide far less textual evidence than full articles, so predictions on them should be treated with extra caution.
+
+This tool is intended to support judgement, not replace it: always check the original source before sharing a story.
